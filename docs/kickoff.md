@@ -1,7 +1,7 @@
 # Project Kickoff — Payment & Fraud Risk Gateway
 
 > Starting context for every new AI session. Read this before running any BMad skill.
-> Last updated: 2026-12-03 (after Test Design)
+> Last updated: 2026-12-03 (after Epics & Stories)
 
 ## 1. Goal
 
@@ -51,6 +51,10 @@ An anti-fraud payment gateway with asynchronous risk analysis.
 | Load-test pass criteria (TD Q-TD1) | p95 < 100 ms **and** error rate < 1% at 50 req/s × 60 s | NFR-1 had no error-rate bar |
 | Async settle budget (TD Q-TD2) | Tests wait at most 10 s (test timings) / 30 s (Smoke Test on compose) for settlement | Bounded polling, no sleeps, no flaky waits |
 | Idempotency payload match (TD B-4) | SHA-256 of the raw body; byte-different JSON → `422`; documented in OpenAPI + README | Matches AD-8, simplest to reason about |
+| Default rule numbers (PRD Q-D) | Threshold 70 · Impossible Travel 70 (900 km/h) · Unusual Amount 40 (3× mean of last 10) · Atypical Time 30 (<5% bucket) · N=5 | Impossible Travel alone flags UJ-2; two weaker rules together flag |
+| Rule Configuration versioning | No separate story; PUT appends n+1 in Story 6.1 | v1 seed + `ruleConfigVersion` already built in Epic 4; PRD cut-order item 1 moot |
+| Password rule | Min 8 chars, at least one letter and one digit | Simple, testable (AUTH-03) |
+| Seed (`APP_SEED_ENABLED=true`) | 2 Account Holders with balance, no dossiers | TEA recommendation |
 
 ## 5. Open questions (to settle during the PRD / Architecture)
 
@@ -78,9 +82,9 @@ Run each step in a **fresh session** (`/clear` and then the skill command).
 | 1 | PRD | `bmad-prd` | yes | ✅ done 2026-11-25 — `_bmad-output/planning-artifacts/prds/prd-payment-risk-gateway-2026-11-25/prd.md` |
 | 2 | Architecture | `bmad-architecture` | yes | ✅ done 2026-11-25 — `_bmad-output/planning-artifacts/architecture-payment-risk-gateway/architecture-payment-risk-gateway.md` |
 | 3 | Test Design | `bmad-testarch-test-design` | optional (recommended) | ✅ done 2026-12-03 — `_bmad-output/test-artifacts/test-design-architecture.md`, `test-design-qa.md`, `test-design/payment-risk-gateway-handoff.md` |
-| 4 | Epics and Stories | `bmad-create-epics-and-stories` | yes | ⬜ |
+| 4 | Epics and Stories | `bmad-create-epics-and-stories` | yes | ✅ done 2026-12-03 — `_bmad-output/planning-artifacts/epics.md` (7 epics, 28 stories; elicitation in `_bmad-output/elicitation-epic-list/`) |
 | 5 | Sprint Planning | `bmad-sprint-planning` | yes | ⬜ |
 | 6 | Build → Code Review (one cycle per story) | `bmad-build` → `bmad-code-review` | yes | ⬜ |
 | 7 | Retrospective (at the end of each epic) | `bmad-retrospective` | optional | ⬜ |
 
-**Next action:** run `/bmad-create-epics-and-stories` with the PRD, the architecture spine (cite AD ids) and the TEA handoff (cite scenario keys such as `IK-01` in acceptance criteria).
+**Next action:** run `/bmad-sprint-planning` on `_bmad-output/planning-artifacts/epics.md`. Epic target dates: E1 12-05, E2 12-07, E3 12-09, E4 12-11, E5 12-13, E6 12-15, E7 12-16. Cut triggers: E4 not done by 12-11 → cut Story 6.2 (FR12); E5 not done by 12-13 → cut PERF-02.
