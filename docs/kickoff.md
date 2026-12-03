@@ -1,7 +1,7 @@
 # Project Kickoff — Payment & Fraud Risk Gateway
 
 > Starting context for every new AI session. Read this before running any BMad skill.
-> Last updated: 2026-11-25 (after PRD)
+> Last updated: 2026-12-03 (after Test Design)
 
 ## 1. Goal
 
@@ -45,10 +45,18 @@ An anti-fraud payment gateway with asynchronous risk analysis.
 | Java version | 21 | LTS. CLAUDE.md says 17+, so 21 still complies |
 | Messaging | RabbitMQ only | Kafka would add scope without adding learning value for this MVP |
 | Domain naming | English (`PRELIMINARY_APPROVED`, `FRAUD_ALERT`, `COMPLETED`, `/transactions`) | Code is in English |
+| Testable time (TD B-1) | `java.time.Clock` bean in both services; no direct `Instant.now()` | Rule and TTL tests must not depend on the wall clock |
+| Timings (TD B-2) | Every timing is a property; publisher confirm timeout default 5 s; `test` profile shrinks them | Fast, deterministic retry/outbox tests |
+| Failure hooks (TD B-3) | Test-only seams: throw after commit; throw between status update and credit | Prove AD-8 post-commit 5xx and FR-14 atomicity |
+| Load-test pass criteria (TD Q-TD1) | p95 < 100 ms **and** error rate < 1% at 50 req/s × 60 s | NFR-1 had no error-rate bar |
+| Async settle budget (TD Q-TD2) | Tests wait at most 10 s (test timings) / 30 s (Smoke Test on compose) for settlement | Bounded polling, no sleeps, no flaky waits |
+| Idempotency payload match (TD B-4) | SHA-256 of the raw body; byte-different JSON → `422`; documented in OpenAPI + README | Matches AD-8, simplest to reason about |
 
 ## 5. Open questions (to settle during the PRD / Architecture)
 
 > **Status after PRD (2026-11-25):** Q1, Q4 and Q5 are settled in the PRD (§7, FR-2, NFR-9). Q2 and Q3 became requirements (FR-9, FR-7); the mechanism choice is still open for Architecture. The personal end date is 2026-12-16 (PRD §7.3).
+>
+> **Status after Architecture (2026-11-25):** Q2 → hand-rolled transactional outbox with a 500 ms poller (AD-2). Q3 → pessimistic locking, one account per DB transaction (AD-7). Settlement goes through a `RiskAssessedEvent` back to the Payment API, so each service owns its data (AD-1). Stack updated to Spring Boot 4.1.3 / RabbitMQ 4.4 / PostgreSQL 18 / MongoDB 8.0 (supersedes the old CLAUDE.md versions).
 
 1. **README scope vs. MVP.** The README promises a DLQ with exponential backoff, OAuth2/JWT,
    pessimistic *and* optimistic locking, latency under 100ms and GitHub Actions. Decide what is in the MVP
@@ -68,11 +76,11 @@ Run each step in a **fresh session** (`/clear` and then the skill command).
 | # | Step | Skill | Required | Status |
 |---|---|---|---|---|
 | 1 | PRD | `bmad-prd` | yes | ✅ done 2026-11-25 — `_bmad-output/planning-artifacts/prds/prd-payment-risk-gateway-2026-11-25/prd.md` |
-| 2 | Architecture | `bmad-architecture` | yes | ⬜ |
-| 3 | Test Design | `bmad-testarch-test-design` | optional (recommended) | ⬜ |
+| 2 | Architecture | `bmad-architecture` | yes | ✅ done 2026-11-25 — `_bmad-output/planning-artifacts/architecture-payment-risk-gateway/architecture-payment-risk-gateway.md` |
+| 3 | Test Design | `bmad-testarch-test-design` | optional (recommended) | ✅ done 2026-12-03 — `_bmad-output/test-artifacts/test-design-architecture.md`, `test-design-qa.md`, `test-design/payment-risk-gateway-handoff.md` |
 | 4 | Epics and Stories | `bmad-create-epics-and-stories` | yes | ⬜ |
 | 5 | Sprint Planning | `bmad-sprint-planning` | yes | ⬜ |
 | 6 | Build → Code Review (one cycle per story) | `bmad-build` → `bmad-code-review` | yes | ⬜ |
 | 7 | Retrospective (at the end of each epic) | `bmad-retrospective` | optional | ⬜ |
 
-**Next action:** run `/bmad-architecture` with the PRD and its `addendum.md` (§A lists the Architecture inputs: Q2 outbox, Q3 locking, settlement write path).
+**Next action:** run `/bmad-create-epics-and-stories` with the PRD, the architecture spine (cite AD ids) and the TEA handoff (cite scenario keys such as `IK-01` in acceptance criteria).
