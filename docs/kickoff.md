@@ -15,7 +15,7 @@ The aim is to impress technical interviewers. The repository must show **working
 
 An anti-fraud payment gateway with asynchronous risk analysis.
 
-- **Payment API** (Spring Boot 3, Java 21)
+- **Payment API** (Spring Boot 4.1.3, Java 21)
   - `POST /transactions`, authenticated with JWT
   - Checks the `Idempotency-Key` header in Redis before touching PostgreSQL
   - Validates the account balance in PostgreSQL
