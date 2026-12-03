@@ -8,12 +8,12 @@ Seu objetivo é implementar um Gateway de Pagamentos e Análise Antifraude Assí
 
 ## Stack Tecnológica
 
-- Java 21, Spring Boot 3.x, Maven
+- Java 21, Spring Boot 4.1.x, Maven (multi-module)
 - Spring Security (JWT), Spring Data JPA, Spring Data MongoDB
-- PostgreSQL 16 (transações e contas)
-- Redis 7 (idempotência e cache de regras)
-- MongoDB 7 (auditoria e logs analíticos de risco)
-- RabbitMQ 3.x (mensageria assíncrona)
+- PostgreSQL 18 (transações e contas)
+- Redis 7.4 (idempotência e cache de regras)
+- MongoDB 8.0 (auditoria e logs analíticos de risco)
+- RabbitMQ 4.4 (mensageria assíncrona)
 - Testcontainers + JUnit 5 + Mockito para testes
 - Docker & Docker Compose
 
